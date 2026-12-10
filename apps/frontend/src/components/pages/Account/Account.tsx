@@ -57,7 +57,7 @@ function Account() {
         address: address.value 
       })
       
-      // 把后端返回的新记录加到列表头部
+      // Add the new record returned by the backend to the beginning of the list
       setRecipients((prev) => [newRecord, ...prev])
       
       name.reset()
