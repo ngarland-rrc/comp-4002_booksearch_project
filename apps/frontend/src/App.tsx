@@ -12,6 +12,7 @@ import BookOverview from './components/pages/Bookoverview/BookOverview'
 import initialBooks from './mockData/books'
 import type { Book } from '../../../shared/types/book'
 
+
 function App() {
   const [message, setMessage] = useState("Hello from Booksearch!")
   
