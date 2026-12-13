@@ -342,3 +342,20 @@
 .header-popover-logout:hover {
   background-color: rgba(180, 35, 24, 0.1);
 }
+
+.username-form button,
+.header-signin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-family: "Inter", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
+  cursor: pointer;
+}

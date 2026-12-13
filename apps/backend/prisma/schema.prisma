@@ -13,6 +13,15 @@ datasource db {
   provider = "postgresql"
 }
 
+model User {
+  id         String      @id // Clerk 的 userId，例如 "user_2abc..."
+  username   String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  recipients Recipient[]
+  reviews    Review[]
+}
+
 model Book {
   id Int @id @default(autoincrement())
   title String
@@ -23,14 +32,17 @@ model Book {
 }
 
 model Review {
-  id     Int    @id @default(autoincrement())
+  id           Int     @id @default(autoincrement())
   reviewerName String
-  reviewText String
-  userRating Int
-  bookId Int
-  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  reviewText   String
+  userRating   Int
+  bookId       Int
+  book         Book    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([bookId])
+  @@index([userId])
 }
 
 model Comment {
@@ -40,10 +52,12 @@ model Comment {
 }
 
 model Recipient {
-  id String @id @default(uuid())
+  id      String @id @default(uuid())
   userId  String
-  name String
-  phone String
+  name    String
+  phone   String
   address String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
 }
