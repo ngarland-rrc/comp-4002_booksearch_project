@@ -41,6 +41,7 @@ model Comment {
 
 model Recipient {
   id String @id @default(uuid())
+  userId  String
   name String
   phone String
   address String

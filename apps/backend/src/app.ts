@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import { clerkMiddleware } from "@clerk/express";
 import type { Request, Response, NextFunction } from "express";
 import accountAddressRouter from './routes/AccountAddressRoutes';
 
@@ -15,6 +16,7 @@ if (!frontendUrl) {
 
 app.use(cors({ origin: frontendUrl }));
 app.use(express.json());
+app.use(clerkMiddleware());
 app.use('/api/addresses', accountAddressRouter);
 
 // Error handling middleware

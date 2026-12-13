@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { getAuth } from '@clerk/express';
 import { AccountAddressService } from '../services/AccountAddressService';
 
 const accountAddressService = new AccountAddressService();
@@ -11,8 +12,13 @@ export class AccountAddressController {
    */
   public getAccountAddressItems = async (req: Request, res: Response): Promise<void> => {
     try {
+      const { userId } = getAuth(req);
+      if (!userId) {
+        res.status(401).json({ error: 'Unauthorized' });
+        return;
+      }
       // Fixed method name to match AccountAddressService
-      const items = await accountAddressService.getAllAccountAddressItems();
+      const items = await accountAddressService.getAllAccountAddressItems(userId);
       res.status(200).json(items);
     } catch (error: any) {
       // Log the real error to the backend console for debugging
@@ -32,8 +38,13 @@ export class AccountAddressController {
    */
   public createAccountAddressItem = async (req: Request, res: Response): Promise<void> => {
     try {
+      const { userId } = getAuth(req);
+      if (!userId) {
+        res.status(401).json({ error: 'Unauthorized' });
+        return;
+      }
       const { name, phone, address } = req.body; // Extract required fields from request body
-      const newRecord = await accountAddressService.createAccountAddressItem({ name, phone, address });
+      const newRecord = await accountAddressService.createAccountAddressItem(userId, { name, phone, address });
       res.status(201).json(newRecord);
     } catch (error: any) {
       // Log creation errors to the backend console
