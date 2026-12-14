@@ -6,8 +6,7 @@ import Rating from "../../common/book_rating/Rating";
 import type { RatingProps } from "../../common/book_rating/Rating";
 import { useBook } from "../../../hooks/useBook";
 import { bookService } from "../../../services/bookService";
-import { useUser } from "@clerk/clerk-react";
-import { Show } from "@clerk/clerk-react";
+import { Show } from "@clerk/react";
 
 interface BookStateProps {
   books: Book[];
@@ -17,8 +16,6 @@ interface BookStateProps {
 function BookOverview({
   setBooks, 
   ratings, setRating}: RatingProps & BookStateProps){
-
-  const { isSignedIn } = useUser
   
   const { book, loading, error, setBook } = useBook();
 
