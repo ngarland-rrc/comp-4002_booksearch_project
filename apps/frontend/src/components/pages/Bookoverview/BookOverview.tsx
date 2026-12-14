@@ -6,6 +6,8 @@ import Rating from "../../common/book_rating/Rating";
 import type { RatingProps } from "../../common/book_rating/Rating";
 import { useBook } from "../../../hooks/useBook";
 import { bookService } from "../../../services/bookService";
+import { useUser } from "@clerk/clerk-react";
+import { Show } from "@clerk/clerk-react";
 
 interface BookStateProps {
   books: Book[];
@@ -15,6 +17,8 @@ interface BookStateProps {
 function BookOverview({
   setBooks, 
   ratings, setRating}: RatingProps & BookStateProps){
+
+  const { isSignedIn } = useUser
   
   const { book, loading, error, setBook } = useBook();
 
@@ -102,38 +106,46 @@ function BookOverview({
 
       <section className="review-section">
         <h2>Reviews</h2>
-        <form onSubmit={addReview} className="comment-form">
-          <div className="rating-row">
-            <label>Your Rating: </label>
-            <Rating 
-              bookId={book.id} 
-              ratings={{[book.id]: formRating}} 
-              setRating={(_id, score) => setFormRating(score)} 
-            />
-          </div>
+        
+        <Show when="signed-in">
+          <form onSubmit={addReview} className="comment-form">
+            <div className="rating-row">
+              <label>Your Rating: </label>
+              <Rating 
+                bookId={book.id} 
+                ratings={{[book.id]: formRating}} 
+                setRating={(_id, score) => setFormRating(score)} 
+              />
+            </div>
 
-          <div className="name-row">
-            <input
-              id="name-input"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your Name"
-              required
-            />
-          </div>
+            <div className="name-row">
+              <input
+                id="name-input"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your Name"
+                required
+              />
+            </div>
 
-          <textarea
-            id="review-input"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Write a review..."
-            rows={3}
-          />
-          <button type="submit" disabled={!text.trim() || !name.trim()}>
-            Post review
-          </button>
-        </form>
+            <textarea
+              id="review-input"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Write a review..."
+              rows={3}
+            />
+            <button type="submit" disabled={!text.trim() || !name.trim()}>
+              Post review
+            </button>
+          </form>
+        </Show>
+        <Show when="signed-out">
+          <p>
+            Please sign in to leave a review.
+          </p>
+        </Show>
        
         <div className="review-display-list">
           {reviews.slice(0, 3).map((review) => (
