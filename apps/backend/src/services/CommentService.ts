@@ -8,10 +8,10 @@ export class CommentService {
         return this.repo.findAll();
     }
 
-    async create(input: CreateCommentInput) {
+    async create(input: CreateCommentInput, authorName: string) {
         // Business rules would go here
         // but since my comment schema is really basic, there is no need
-        return this.repo.create({ text: input.text });
+        return this.repo.create({ text: input.text, authorName });
     }
 
     async delete (id: number) {

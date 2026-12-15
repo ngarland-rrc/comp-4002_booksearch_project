@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { CommentService } from "../services/CommentService";
 import { commentIdParamSchema, createCommentSchema } from "../schemas/comment.schema";
+import { clerkClient, getAuth } from "@clerk/express";
 
 const service = new CommentService();
 
@@ -16,6 +17,12 @@ export class CommentController {
 
     static async create(req: Request, res: Response, next: NextFunction) {
         try {
+            // Get the user ID from Clerk authentication
+            const { userId } = getAuth(req);
+            if (!userId) {
+                return res.status(401).json({ message: "Unauthorized" });
+            }
+
             const parsed = createCommentSchema.safeParse(req.body);
             if (!parsed.success) {
                 return res.status(400).json({
@@ -27,7 +34,9 @@ export class CommentController {
                 });
             }
 
-            const comment = await service.create(parsed.data);
+            const user = await clerkClient.users.getUser(userId);
+            const authorName = user.firstName || user.username || "Anonymous";
+            const comment = await service.create(parsed.data, authorName);
             res.status(201).json(comment);
         } catch (e) {
             next(e);

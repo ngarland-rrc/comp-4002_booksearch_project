@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import "./Profile.css";
 import { useProfile } from "../../../hooks/useProfile";
+import { useDisplayName } from "../../../hooks/useDisplayName";
 import type { BookSummary } from "../../../../../../shared/types/book";
  
 
@@ -38,6 +39,7 @@ export default function Profile() {
         addComment,
         deleteComment,
     } = useProfile();
+    const { isLoaded, isSignedIn, displayName } = useDisplayName();
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -45,7 +47,7 @@ export default function Profile() {
     };
 
     // Loading profile message
-    if (loading) return <main className="profle"><p>Loading profile...</p></main>
+    if (loading || !isLoaded) return <main className="profle"><p>Loading profile...</p></main>
 
     // Add new error section at the top of the page
     return (
@@ -54,7 +56,7 @@ export default function Profile() {
 
             <section className="profile-section">
                 <div>
-                    <h1 className="profile-name">{profile?.username}</h1>
+                    <h1 className="profile-name">{displayName}</h1>
                     <p className="profile-bio">{profile?.bio}</p>
                 </div>
             </section>
@@ -73,10 +75,11 @@ export default function Profile() {
                         id="comment-input"
                         value={draft}
                         onChange={(e) => setDraft(e.target.value)}
-                        placeholder="Write a comment..."
+                        placeholder={isSignedIn ? "Write a comment..." : "Sign in to post a comment."}
+                        disabled={!isSignedIn}
                         rows={3}
                     />
-                    <button type="submit" disabled={!draft.trim()}>
+                    <button type="submit" disabled={!isSignedIn || draft.trim() === ""}>
                         Post comment
                     </button>
                 </form>
@@ -89,6 +92,7 @@ export default function Profile() {
                         {comments.map((c) => (
                             <li key={c.id} className="comment">
                                 <div>
+                                    <p><strong>{c.authorName ?? "Anonymous"}</strong></p>
                                     <p className="comment-text">{c.text}</p>
                                     <time className="comment-date">{c.createdAt}</time>
                                 </div>

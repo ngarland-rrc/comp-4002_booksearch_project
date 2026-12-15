@@ -1,23 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
 import { Show, SignInButton, SignOutButton, useUser } from "@clerk/react";
-import { useUsername } from "../../../hooks/useUsername";
-import { MAX_USERNAME_LENGTH } from "../../../services/usernameService";
-import "./Header.css";
 import { Link, useLocation } from "react-router-dom";
+import { useDisplayName } from "../../../hooks/useDisplayName";
+import "./Header.css";
 
 function Header() {
     const { user } = useUser();
     const { pathname } = useLocation();
     const isAccountPage = pathname === "/account";
 
-    const { username, loading, error, saveUsername, clearError } = useUsername();
-    const [editing, setEditing] = useState(false);
-    const [draft, setDraft] = useState("");
+    const { isLoaded, isSignedIn, displayName } = useDisplayName();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const showForm = !loading && (!username || editing);
 
     useEffect(() => {
         if (!menuOpen) return;
@@ -42,24 +37,6 @@ function Header() {
         };
     }, [menuOpen]);
 
-    const startEditing = () => {
-        setDraft(username);
-        setEditing(true);
-    };
-
-    const cancelEditing = () => {
-        setEditing(false);
-        clearError();
-    };
-
-    const handleSubmit = async (e: FormEvent) => {
-        e.preventDefault();
-        const saved = await saveUsername(draft);
-        if (saved) {
-            setEditing(false);
-            setDraft("");
-        }
-    };
 
     return (
         <header className="parent-header">
@@ -71,48 +48,12 @@ function Header() {
 
             <div className="header-right">
                 <div className="user-greeting">
-                    {showForm ? (
-                        <form onSubmit={handleSubmit} className="username-form">
-                            <label htmlFor="username-input" className="visually-hidden">
-                                Username
-                            </label>
-                            <input
-                                id="username-input"
-                                value={draft}
-                                onChange={(e) => {
-                                    setDraft(e.target.value);
-                                    if (error) clearError();
-                                }}
-                                placeholder="Enter your username"
-                                maxLength={MAX_USERNAME_LENGTH}
-                                autoComplete="off"
-                                autoFocus={editing}
-                            />
-                            <button type="submit" disabled={!draft.trim()}>
-                                Save
-                            </button>
-                            {editing && (
-                                <button type="button" onClick={cancelEditing}>
-                                    Cancel
-                                </button>
-                            )}
-                            {error && (
-                                <p id="username-error" role="alert" className="username-error">
-                                    {error}
-                                </p>
-                            )}
-                        </form>
-                    ) : (
-                        !loading && (
-                            <p className="username-hello">
-                                Hello, <strong>{username}</strong>{" "}
-                                <button type="button" className="username-edit" onClick={startEditing}>
-                                    Change
-                                </button>
-                            </p>
-                        )
+                    {isLoaded && isSignedIn && (
+                        <p className="header-greeting">
+                            Welcome, {displayName}!
+                        </p>
                     )}
-
+                </div>
                     <div className="header-auth">
                         <Show when="signed-out">
                             <SignInButton mode="modal">
@@ -165,7 +106,6 @@ function Header() {
                             </div>
                         </Show>
                     </div>
-                </div>
 
                 <nav className="page-list">
                     <ul>

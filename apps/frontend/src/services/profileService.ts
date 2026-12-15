@@ -47,11 +47,11 @@ export const profileService = {
         };
     },
 
-    async addComment(rawText: string): Promise<CommentView | null> {
+    async addComment(rawText: string, token: string | null): Promise<CommentView | null> {
         const text = rawText.trim();
         if (!text) return null;
 
-        const comment = await profileRepository.addComment(text);
+        const comment = await profileRepository.addComment(text, token);
 
         return toCommentView(comment);
     },

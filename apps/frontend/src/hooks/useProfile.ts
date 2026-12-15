@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 import { profileService } from "../services/profileService";
 import type { CommentView, ProfileInfo } from "../../../../shared/types/profile";
 
 type ProfileData = Awaited<ReturnType<typeof profileService.loadProfile>>;
 
 export function useProfile() {
+    const { getToken } = useAuth();
     const [profile, setProfile] = useState<ProfileInfo | null>(null);
     const [favoriteBooks, setFavoriteBooks] = useState<ProfileData["favoriteBooks"]>([]);
     const [currentlyReading, setCurrentlyReading] = useState<ProfileData["currentlyReading"]>([]);
@@ -39,7 +41,7 @@ export function useProfile() {
 
     const addComment = useCallback(async () => {
         try {
-            const created = await profileService.addComment(draft);
+            const created = await profileService.addComment(draft, await getToken());
             if (!created) return;
             setComments((prev) => [created, ...prev]);
             setDraft("");
@@ -47,7 +49,7 @@ export function useProfile() {
         } catch {
             setError("Could not post your comment. Try again.");
         }
-    }, [draft]);
+    }, [draft, getToken]);
 
     const deleteComment = useCallback(async (id: number) => {
         try {

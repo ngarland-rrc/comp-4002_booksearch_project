@@ -6,6 +6,7 @@ export interface ProfileInfo {
 export interface Comment {
     id: number;
     text: string;
+    authorName: string | null;
     createdAt: string;
 }
 

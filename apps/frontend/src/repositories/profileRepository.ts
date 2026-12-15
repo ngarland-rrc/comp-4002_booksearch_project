@@ -29,10 +29,13 @@ export const profileRepository = {
         return res.json();
     },
 
-    async addComment(text: string): Promise<Comment> {
+    async addComment(text: string, token: string | null): Promise<Comment> {
         const res = await fetch(COMMENTS_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
             body: JSON.stringify({ text }),
         });
         if (!res.ok) throw new Error("Failed to post comment");

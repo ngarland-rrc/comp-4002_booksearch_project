@@ -18,14 +18,14 @@ export class CommentRepository {
     }
 
     /** Creates a new comment record (id and createdAt are auto generated) */
-    async create(data: {text: string }) {
+    async create(data: {text: string; authorName: string}) {
         const text = data.text.trim();
         if (!text) {
             throw new Error("Comment text cannot be empty");
         }
 
         return prisma.comment.create({
-            data: { text },
+            data: { text, authorName: data.authorName },
         });
     }
 
