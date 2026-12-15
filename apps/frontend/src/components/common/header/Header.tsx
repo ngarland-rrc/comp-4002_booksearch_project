@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
 import { Show, SignInButton, SignOutButton, useUser } from "@clerk/react";
-import { useUsername } from "../../../hooks/useUsername";
-import { MAX_USERNAME_LENGTH } from "../../../services/usernameService";
-import "./Header.css";
 import { Link, useLocation } from "react-router-dom";
+import { useDisplayName } from "../../../hooks/useDisplayName";
 
 function Header() {
     const { user } = useUser();
