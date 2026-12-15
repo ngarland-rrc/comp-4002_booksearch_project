@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         String      @id // Clerk 的 userId，例如 "user_2abc..."
+  username   String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  recipients Recipient[]
+  reviews    Review[]
+}
+
+model Book {
+  id Int @id @default(autoincrement())
+  title String
+  author String
+  cover String
+  overview String
+  reviews Review[]
+}
+
+model Review {
+  id           Int     @id @default(autoincrement())
+  reviewerName String
+  reviewText   String
+  userRating   Int
+  bookId       Int
+  book         Book    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([bookId])
+  @@index([userId])
+}
+
+model Comment {
+  id       Int    @id @default(autoincrement())
+  text     String
+  authorName String?
+  createdAt DateTime @default(now())
+}
+
+model Recipient {
+  id      String @id @default(uuid())
+  userId  String
+  name    String
+  phone   String
+  address String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

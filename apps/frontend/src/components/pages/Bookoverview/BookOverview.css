@@ -1,0 +1,137 @@
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2%;
+  background-color: #000000;
+}
+
+.overview-main {
+  display: flex;
+  flex: 0 0 100%;
+  width: 100%;
+  gap: 2%;
+  align-items: flex-start;
+}
+
+.overview_text {
+  flex-grow: 1;
+  text-align: left;
+  color: #a0d2eb;
+  margin-left: 1rem;
+  margin-top: 2rem;
+}
+
+.overview_text p {
+  text-align: left;
+}
+
+.review-section {
+  flex: 0 0 100%;
+  text-align: left;
+}
+.review-section {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem;
+  color: #a0d2eb;
+}
+
+.review-section h2 {
+  margin-bottom: 1.5rem;
+}
+
+.comment-form {
+  background-color: #343746;
+  padding: 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 2rem;
+}
+
+.name-row input,
+.comment-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0.2rem;
+  border-radius: 6px;
+  border: 1px solid #a0d2eb;
+  background-color: #494d5f;
+  color: white;
+}
+
+.comment-form button {
+  padding: 0.7rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  background-color: #a0d2eb;
+  color: #343746;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.comment-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.review-display-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.review-card {
+  background-color: #343746;
+  border: 1px solid #62677d;
+  border-radius: 10px;
+  padding: 1.25rem;
+  color: #a0d2eb;
+}
+
+.review-card-header {
+  margin-bottom: 0.75rem;
+}
+
+.review-card-header span {
+  color: #f5c542;
+  letter-spacing: 2px;
+}
+
+.review-card p {
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rating-row .rating button {
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+  color: #f5c542;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.rating-row .rating button:hover {
+  background: transparent;
+
+}.name-row input {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  font-size: 1rem;
+}
+
+.cover_img {
+  width: 25%;
+  height: auto;
+  margin-left: 1rem;
+  margin-top: 1rem;
+}
+
+.static-rating,
+.static-rating * {
+  cursor: default !important;
+}
