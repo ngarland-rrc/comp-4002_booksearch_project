@@ -48,6 +48,7 @@ model Review {
 model Comment {
   id       Int    @id @default(autoincrement())
   text     String
+  authorName String?
   createdAt DateTime @default(now())
 }
 
