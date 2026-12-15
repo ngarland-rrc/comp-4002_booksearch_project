@@ -2,7 +2,6 @@ import type { ProfileInfo } from "../../../../shared/types/profile";
 import type { BookSummary } from "../../../../shared/types/book";
 
 export const mockProfile: ProfileInfo = {
-    username: "Example Username",
     bio: "I love reading books, this is my bio!",
 };
 
