@@ -9,8 +9,7 @@
     "db:push": "prisma migrate reset --config prisma7.config.ts",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
-    "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "db:studio": "prisma studio"
   },
   "dependencies": {
     "@clerk/express": "^2.1.106",

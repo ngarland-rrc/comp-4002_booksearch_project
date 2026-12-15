@@ -6,7 +6,7 @@ import Rating from "../../common/book_rating/Rating";
 import type { RatingProps } from "../../common/book_rating/Rating";
 import { useBook } from "../../../hooks/useBook";
 import { bookService } from "../../../services/bookService";
-import { Show } from "@clerk/react";
+import { Show, useAuth, useUser } from "@clerk/react";
 
 interface BookStateProps {
   books: Book[];
@@ -20,8 +20,10 @@ function BookOverview({
   const { book, loading, error, setBook } = useBook();
 
   const [text, setText] = useState("");
-  const [name, setName] = useState("");
   const [formRating, setFormRating] = useState(5);
+
+  const { user } = useUser();
+  const { getToken } = useAuth();
 
   if (loading) {
     return <p>Loading book...</p>;
@@ -36,21 +38,33 @@ function BookOverview({
     );
   }
 
+   const reviewerName =
+    user?.fullName ||
+    user?.username ||
+    user?.primaryEmailAddress?.emailAddress ||
+    "User";
+
   const reviews = book.reviews ?? [];
 
   const addReview = async (e: React.FormEvent) => {
       e.preventDefault();
 
-      if (!text.trim() || !name.trim()) return;
+      if (!text.trim() || !user) return;
 
       try {
           // Save the review 
+          const token = await getToken();
+
+          if (!token) {
+              throw new Error("Could not retrieve authentication token.");
+          }
+
           const savedReview = await bookService.addReview(book.id, {
-              reviewerName: name,
+              reviewerName: reviewerName,
               reviewText: text,
               userRating: formRating
-          });
-
+          }, token);
+          
           // Add the saved review to the displayed reviews
           const updatedReviews = [savedReview, ...reviews];
 
@@ -78,7 +92,6 @@ function BookOverview({
           setRating(book.id, Math.round(newAverage));
 
           setText("");
-          setName("");
           setFormRating(5);
 
       } catch (error) {
@@ -87,18 +100,22 @@ function BookOverview({
 };
     return (
     <div className="overview">
-      <img className="cover_img" src={book.cover} alt={book.title} />
-      <div className="overview_text">
-        <h2>{book.title}</h2>
-        <p className="author">
-          By: {book.author}
-        </p>
-        <Rating bookId={book.id} 
-          ratings={ratings} 
-          setRating={() =>{}}
-          />
-        <p>{book.overview}</p>
-        <Link to="/">← Back to books</Link>
+      <div className="overview-main">
+        <img className="cover_img" src={book.cover} alt={book.title} />
+        <div className="overview_text">
+          <h2>{book.title}</h2>
+          <p className="author">
+            By: {book.author}
+          </p>
+          <div className="static-rating">
+            <Rating bookId={book.id} 
+              ratings={ratings} 
+              setRating={() =>{}}
+            />
+          </div>
+          <p>{book.overview}</p>
+          <Link to="/">← Back to books</Link>
+        </div>
       </div>
 
       <section className="review-section">
@@ -108,6 +125,7 @@ function BookOverview({
           <form onSubmit={addReview} className="comment-form">
             <div className="rating-row">
               <label>Your Rating: </label>
+              <div className="static-rating"></div>
               <Rating 
                 bookId={book.id} 
                 ratings={{[book.id]: formRating}} 
@@ -119,10 +137,8 @@ function BookOverview({
               <input
                 id="name-input"
                 type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your Name"
-                required
+                value={reviewerName}
+                readOnly
               />
             </div>
 
@@ -133,7 +149,7 @@ function BookOverview({
               placeholder="Write a review..."
               rows={3}
             />
-            <button type="submit" disabled={!text.trim() || !name.trim()}>
+            <button type="submit" disabled={!text.trim()}>
               Post review
             </button>
           </form>
