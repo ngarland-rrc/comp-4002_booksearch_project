@@ -1,5 +1,4 @@
 export interface ProfileInfo {
-    username: string
     bio: string
 }
 
