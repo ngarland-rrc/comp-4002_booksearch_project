@@ -27,10 +27,7 @@ function Main({ books, ratings,}: MainProps) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button>Search</button>
-
-        <Link className='account-link' to="/account">Account</Link>
-        
+        <button>Search</button>      
       </div>
 
       <div className="book-grid">

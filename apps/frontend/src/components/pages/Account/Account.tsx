@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
+import { useAuth } from "@clerk/react"
 import "./Account.css"
 import RecipientForm from "../../common/Recipient/RecipientForm"
 import RecipientList from "../../common/Recipient/RecipientList"
@@ -8,6 +9,7 @@ import type { Recipient } from "../../../mockData/mockRecipient"
 import { useFormInput } from "../../../hooks/useAccountAddress"
 
 function Account() {
+  const { isSignedIn, getToken } = useAuth()
   // State to toggle between account overview and address management view
   const [showAddresses, setShowAddresses] = useState(false)
 
@@ -21,16 +23,21 @@ function Account() {
 
   // Fetch initial recipient data on component mount (with mock data & localStorage fallback)
   useEffect(() => {
-  const fetchRecipients = async () => {
-    try {
-      const data = await recipientService.getRecipients()
-      setRecipients(data)
-    } catch (error) {
-      console.error("Failed to fetch recipients:", error)
+    if (!isSignedIn) {
+      setRecipients([])
+      return
     }
-  }
-  fetchRecipients()
-}, [])
+    const fetchRecipients = async () => {
+      try {
+        const token = await getToken()
+        const data = await recipientService.getRecipients(token)
+        setRecipients(data)
+      } catch (error) {
+        console.error("Failed to fetch recipients:", error)
+      }
+    }
+    fetchRecipients()
+}, [isSignedIn, getToken])
 
   // Adapter functions: RecipientForm expects a string-based setter ((val: string) => void),
   // but useFormInput provides an event-based onChange. These handlers bridge the two.
@@ -48,16 +55,21 @@ function Account() {
 
   // Add a new recipient, persist it to localStorage, and update state
   const addRecipient = async () => {
+    if (!isSignedIn) return
     if (!name.value || !phone.value || !address.value) return
     
     try {
-      const newRecord = await recipientService.addRecipient({ 
-        name: name.value, 
-        phone: phone.value, 
-        address: address.value 
-      })
+      const token = await getToken()
+      const newRecord = await recipientService.addRecipient(
+        { 
+          name: name.value, 
+          phone: phone.value, 
+          address: address.value, 
+        },
+        token
+      )
       
-      // 把后端返回的新记录加到列表头部
+      // Add the new record returned by the backend to the beginning of the list
       setRecipients((prev) => [newRecord, ...prev])
       
       name.reset()
