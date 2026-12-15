@@ -63,7 +63,8 @@ export const bookService = {
     
     async addReview(
         bookId: number,
-        review: Omit<Review, "id" | "bookId">
+        review: Omit<Review, "id" | "bookId">,
+        token: string
     ): Promise<Review> {
         if (!Number.isInteger(bookId) || bookId < 1) {
             throw new Error("Invalid book ID.");
@@ -73,6 +74,6 @@ export const bookService = {
             throw new Error("Name and review text are required.");
         }
 
-    return bookRepository.createReview(bookId, review);
-}
+        return bookRepository.createReview(bookId, review, token);
+    }
 };

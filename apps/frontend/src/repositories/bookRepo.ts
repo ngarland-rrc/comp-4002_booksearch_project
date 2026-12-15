@@ -44,19 +44,21 @@ export const bookRepository = {
     return readJson<Book>(response);
   },
   
-  async createReview(
-      bookId: number,
-      review: Omit<Review, "id" | "bookId">
-  ): Promise<Review> {
-      const response = await fetch(`${endpoint}/${bookId}/reviews`, {
-          method: "POST",
-          headers: {
-              "Content-Type": "application/json"
-          },
-          body: JSON.stringify(review)
-      });
+async createReview(
+    bookId: number,
+    review: Omit<Review, "id" | "bookId">,
+    token: string
+): Promise<Review> {
+    const response = await fetch(`${endpoint}/${bookId}/reviews`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(review)
+    });
 
-      return readJson<Review>(response);
-  }
+    return readJson<Review>(response);
+}
 
 };
